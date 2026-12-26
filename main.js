@@ -51,25 +51,6 @@ const fixo=new URLSearchParams(location.search).get("t");let tocando=0;
 function abre(){if(tocando)return;tocando=1;const t0=performance.now();let b=0;const q=n=>{const t=n-t0;quadro(Math.min(t,FIM));while(b<8&&t>360+b*190){logo.bate(b%2?.45:-.45);b++}if(t<FIM)requestAnimationFrame(q);else tocando=0};requestAnimationFrame(q)}
 if(fixo!=null)quadro(+fixo);else if(CALMO)quadro(FIM);else{quadro(0);abre();$("#logo").addEventListener("click",abre)}
 
-// ---- que cor tem a sua dança? ----
-const cena=new Figura($("#cena")),chao=$("#cena .chao"),tem=TINTAS.map(()=>({on:false,k:0,x:null,r:0})),potes=$("#potes");
-cena.m.forEach((_,i)=>cena.cobre(i,0));
-TINTAS.forEach((t,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed","false");b.innerHTML=`<svg viewBox="-100 -100 200 200" aria-hidden="true"><path fill="${t.c}" d="${mancha(i+3,66)}"/><path class="ok" d="M-24 2l17 18 32-36"/></svg><span>${t.n}</span>`;b.onclick=()=>tem[i].on?limpa(i):joga(i,null,b);potes.append(b);t.b=b;
- const g=document.createElementNS(NS,"g"),R=sorte(i*977+5);let h="";for(let k=0;k<3;k++){const lado=(i+k)%2,x=lado?735+R()*60:215+R()*60,y=60+((i*83+k*190)%560);h+=`<path transform="translate(${x.toFixed(0)} ${y.toFixed(0)})" d="${mancha(i*5+k+60,7+R()*15)}"/>`}g.innerHTML=h;g.setAttribute("fill",t.c);g.style.cssText="opacity:0;transition:opacity .35s";chao.append(g);t.g=g});
-function anima(i,ate,de){const e=tem[i],r=++e.r,x=e.x||TINTAS[i].x;if(CALMO){e.k=ate;cena.cobre(i,ate,x);TINTAS[i].g.style.opacity=ate;return}
- const t0=performance.now(),k0=e.k,V=de?380:0;let bateu=0;const q=n=>{if(r!=e.r){cena.pingo(i,0,[0,0]);return}const t=n-t0;if(de)cena.pingo(i,t/V,de,x);if(t>=V){if(!bateu){bateu=1;if(ate){cena.bate(x[0]>500?-1:1);TINTAS[i].g.style.opacity=1}else TINTAS[i].g.style.opacity=0}e.k=k0+(ate-k0)*sai(lim((t-V)/(ate?800:350)));cena.cobre(i,e.k,x)}if(t<V+850)requestAnimationFrame(q)};requestAnimationFrame(q)}
-const ponto=(cx,cy)=>{const p=new DOMPoint(cx,cy).matrixTransform($("#cena").getScreenCTM().inverse());return[p.x,p.y]};
-function joga(i,x,b){const e=tem[i];e.on=true;e.x=x;e.k=0;let de=[x?x[0]:900,-60];if(b){const r=b.firstChild.getBoundingClientRect();de=ponto(r.left+r.width/2,r.top+r.height/2)}anima(i,1,de);diz()}
-function limpa(i){tem[i].on=false;anima(i,0);diz()}
-let ult=0;$("#cena").addEventListener("click",v=>{const f=TINTAS.map((_,i)=>i).filter(i=>!tem[i].on);if(!f.length){cena.bate(2);return}const i=f[(ult=ult*5+3)%f.length];joga(i,ponto(v.clientX,v.clientY))});
-$("#lavar").onclick=()=>tem.forEach((e,i)=>e.on&&limpa(i));
-const lista=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" e "+a.at(-1);
-function texto(){const d=TINTAS.filter((t,i)=>i<7&&tem[i].on).map((t,i)=>t.n=="FitDance"||t.n=="Zumba"?t.n:t.n.toLowerCase()),nunca=tem[7].on;
- return"Oi! Vi o site. "+(nunca?"Nunca dancei e quero ":"Quero ")+(d.length==7?"dançar de tudo":d.length?(nunca?"começar por ":"dançar ")+lista(d):nunca?"começar":"dançar")+". Quais turmas estão abertas?"}
-function diz(){const n=tem.filter(e=>e.on).length,m=texto();TINTAS.forEach((t,i)=>t.b.setAttribute("aria-pressed",tem[i].on));$("#recado").textContent=m;zap($("#enviar"),m);$("#lavar").style.visibility=n?"visible":"hidden";
- $("#dica").textContent=!n?"Toque nela ou escolha uma tinta":n==8?"Todas as cores. É ela inteira.":n==1?"Uma tinta. Cabem mais.":`${n} tintas de 8`}
-diz();$("#enviar").textContent=ZAP?"Enviar no WhatsApp":"Falar no Instagram";
-
 // ---- três noites ----
 $("#noites").innerHTML=DIAS.map((d,i)=>`<div data-d="${d}"><h3>${SEM[d]}</h3><div>${AULAS.map(([a,b],k)=>`<a style="--k:${i*2+k}" data-m="Oi! Vi o site e quero ir na aula de ${SEM[d].toLowerCase()}, às ${hm(a)}. Tem lugar?"><svg viewBox="-138 -138 276 276" aria-hidden="true"><path d="${mancha(i*2+k+11,96,0)}"/></svg><b>${hm(a)}</b><small>até ${hm(b)}</small></a>`).join("")}</div></div>`).join("");
 $$("#noites a").forEach(a=>zap(a,a.dataset.m));
@@ -78,3 +59,7 @@ const pinta=()=>{const a=agora();$("#ag-t").textContent=a.t;$("#agora").textCont
 // ---- entradas ----
 $$(".sobe").forEach(h=>{const t=h.textContent;h.setAttribute("aria-label",t);h.innerHTML=t.split(" ").map((w,k)=>`<span class="p" aria-hidden="true" style="--k:${k}"><i>${w}</i></span>`).join(" ")});
 const ve=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("v");ve.unobserve(e.target)}}),{threshold:.15});$$(".sobe,figure,#noites").forEach(e=>ve.observe(e));
+/* o que tem: os itens entram uma vez */
+;(()=>{const s=document.querySelector(".oq"),g=s&&s.querySelector(".oq__g");if(!g||!("IntersectionObserver" in window))return;s.classList.add("esp");const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){o.disconnect();s.classList.remove("esp")}},{threshold:.12});o.observe(g)})();
+/* barra do topo: logo pequena depois da logo grande e menu de tela cheia no celular */
+;(()=>{const b=document.querySelector(".bx"),h=b.querySelector(".bx__h"),m=document.getElementById("bx-menu"),t=document.querySelector(".topo"),a=v=>{m.hidden=!v;h.setAttribute("aria-expanded",v);h.setAttribute("aria-label",v?"Fechar menu":"Abrir menu");document.body.style.overflow=v?"hidden":"";r()},r=()=>b.classList.toggle("on",!m.hidden||scrollY>t.offsetHeight*.6);h.addEventListener("click",()=>a(m.hidden));m.querySelectorAll("a").forEach(x=>x.addEventListener("click",()=>a(false)));addEventListener("keydown",e=>{if(e.key=="Escape"&&!m.hidden){a(false);h.focus()}});matchMedia("(min-width:901px)").addEventListener("change",e=>{if(e.matches&&!m.hidden)a(false)});addEventListener("scroll",r,{passive:true});r()})();
